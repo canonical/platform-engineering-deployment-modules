@@ -24,7 +24,7 @@ module "ingress_configurator" {
 # already uses. A bare `rev2` pin would sit in a family nothing publishes to any
 # more, so Renovate would silently stop proposing updates for this line.
 module "gopkg" {
-  source     = "git::https://github.com/canonical/gopkg-charmed//terraform/product?ref=gopkg-k8s-rev14&depth=1"
+  source     = "git::https://github.com/canonical/gopkg-charmed//terraform/product?ref=gopkg-k8s-rev16&depth=1"
   model_uuid = var.model_uuid
 
   deploy_ingress    = false
