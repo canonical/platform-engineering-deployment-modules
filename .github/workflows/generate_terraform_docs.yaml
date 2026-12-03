@@ -22,7 +22,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: canonical/operator-workflows/.github/workflows/generate_terraform_docs.yaml@cdb412cf82c5b18c0356ed157c1c0fd043860864  # main
+    uses: canonical/operator-workflows/.github/workflows/generate_terraform_docs.yaml@0c5bdfa9b3e4679bffb4b837d35585c1b695b266  # main
     secrets: inherit
     with:
       terraform-directory: >-
