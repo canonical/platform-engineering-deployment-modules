@@ -62,7 +62,7 @@ module "wazuh" {
     app_name = "wazuh-server"
     channel  = "4.14/edge"
     # renovate: charm="wazuh-server" track="4.14" risk="edge" base="22.04" arch="amd64"
-    revision = 304
+    revision = 310
     config = {
       logs-ca-cert             = var.logs_ca_certificate
       custom-config-ssh-key    = "secret:${juju_secret.git_ssh_key.secret_id}"
@@ -85,7 +85,7 @@ module "wazuh" {
     app_name = "self-signed-certificates"
     channel  = "1/edge"
     # renovate: charm="self-signed-certificates" track="1" risk="edge" base="22.04" arch="amd64"
-    revision = 734
+    revision = 746
     base     = "ubuntu@22.04"
 
     config = {
@@ -691,7 +691,7 @@ resource "juju_application" "ingress_configurator" {
     name    = "ingress-configurator"
     channel = "latest/edge"
     # renovate: charm="ingress-configurator" track="latest" risk="edge" base="24.04" arch="amd64"
-    revision = 162
+    revision = 170
   }
   units = 1
   config = {
