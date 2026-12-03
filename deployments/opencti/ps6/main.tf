@@ -72,9 +72,9 @@ module "opencti" {
   }
 
   self_signed_certificates = {
-    channel = "latest/stable"
-    # renovate: charm="self-signed-certificates" track="latest" risk="stable" base="22.04" arch="amd64"
-    revision = 264
+    channel = "1/stable"
+    # renovate: charm="self-signed-certificates" track="1" risk="stable" base="22.04" arch="amd64"
+    revision = 588
     base     = "ubuntu@22.04"
     units    = var.self_signed_certificates_units
     config = {
