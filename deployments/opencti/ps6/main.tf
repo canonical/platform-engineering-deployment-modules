@@ -65,7 +65,7 @@ module "opencti" {
   opensearch = {
     channel = "2/edge"
     # renovate: charm="opensearch" track="2" risk="edge" base="22.04" arch="amd64"
-    revision    = 416
+    revision    = 373
     base        = "ubuntu@22.04"
     constraints = var.opensearch_constraints
     config      = var.opensearch_config
@@ -207,7 +207,7 @@ resource "juju_application" "gateway-route-configurator" {
   charm {
     name = "gateway-route-configurator"
     # renovate: charm="gateway-route-configurator" track="latest" risk="edge" base="24.04" arch="amd64"
-    revision = 34
+    revision = 33
     channel  = "latest/edge"
   }
 
@@ -440,7 +440,7 @@ resource "juju_application" "opencti-export-file-txt-connector" {
     name    = "opencti-export-file-txt-connector"
     channel = "latest/edge"
     # renovate: charm="opencti-export-file-txt-connector" track="latest" risk="edge" base="24.04" arch="amd64"
-    revision = 132
+    revision = 123
     base     = "ubuntu@24.04"
   }
 
@@ -457,7 +457,7 @@ resource "juju_application" "opencti-import-document-connector" {
     name    = "opencti-import-document-connector"
     channel = "latest/edge"
     # renovate: charm="opencti-import-document-connector" track="latest" risk="edge" base="24.04" arch="amd64"
-    revision = 135
+    revision = 126
     base     = "ubuntu@24.04"
   }
 
@@ -479,7 +479,7 @@ resource "juju_application" "opencti-import-file-stix-connector" {
     name    = "opencti-import-file-stix-connector"
     channel = "latest/edge"
     # renovate: charm="opencti-import-file-stix-connector" track="latest" risk="edge" base="24.04" arch="amd64"
-    revision = 137
+    revision = 128
     base     = "ubuntu@24.04"
   }
 
@@ -499,7 +499,7 @@ resource "juju_application" "opencti-ipinfo-connector" {
     name    = "opencti-ipinfo-connector"
     channel = "latest/edge"
     # renovate: charm="opencti-ipinfo-connector" track="latest" risk="edge" base="24.04" arch="amd64"
-    revision = 130
+    revision = 121
     base     = "ubuntu@24.04"
   }
 
@@ -522,7 +522,7 @@ resource "juju_application" "opencti-malwarebazaar-connector" {
     name    = "opencti-malwarebazaar-connector"
     channel = "latest/edge"
     # renovate: charm="opencti-malwarebazaar-connector" track="latest" risk="edge" base="24.04" arch="amd64"
-    revision = 129
+    revision = 121
     base     = "ubuntu@24.04"
   }
 
@@ -542,7 +542,7 @@ resource "juju_application" "opencti-misp-feed-connector" {
     name    = "opencti-misp-feed-connector"
     channel = "latest/edge"
     # renovate: charm="opencti-misp-feed-connector" track="latest" risk="edge" base="24.04" arch="amd64"
-    revision = 132
+    revision = 124
     base     = "ubuntu@24.04"
   }
 
@@ -562,7 +562,7 @@ resource "juju_application" "opencti-mitre-connector" {
     name    = "opencti-mitre-connector"
     channel = "latest/edge"
     # renovate: charm="opencti-mitre-connector" track="latest" risk="edge" base="24.04" arch="amd64"
-    revision = 132
+    revision = 125
     base     = "ubuntu@24.04"
   }
 
@@ -582,7 +582,7 @@ resource "juju_application" "opencti-sekoia-connector" {
     name    = "opencti-sekoia-connector"
     channel = "latest/edge"
     # renovate: charm="opencti-sekoia-connector" track="latest" risk="edge" base="24.04" arch="amd64"
-    revision = 132
+    revision = 124
     base     = "ubuntu@24.04"
   }
 
@@ -603,7 +603,7 @@ resource "juju_application" "opencti-urlhaus-connector" {
     name    = "opencti-urlhaus-connector"
     channel = "latest/edge"
     # renovate: charm="opencti-urlhaus-connector" track="latest" risk="edge" base="24.04" arch="amd64"
-    revision = 127
+    revision = 121
     base     = "ubuntu@24.04"
   }
 
@@ -626,7 +626,7 @@ resource "juju_application" "opencti-vxvault-connector" {
     name    = "opencti-vxvault-connector"
     channel = "latest/edge"
     # renovate: charm="opencti-vxvault-connector" track="latest" risk="edge" base="24.04" arch="amd64"
-    revision = 133
+    revision = 121
     base     = "ubuntu@24.04"
   }
 
@@ -842,7 +842,7 @@ resource "juju_application" "ubuntu_pro" {
   charm {
     name = "ubuntu-pro"
     # renovate: charm="ubuntu-pro" track="latest" risk="stable" base="22.04" arch="amd64"
-    revision = 48
+    revision = 29
     channel  = "latest/stable"
     base     = "ubuntu@22.04"
   }
