@@ -25,7 +25,7 @@ resource "openstack_objectstorage_container_v1" "wazuh_indexer_backup" {
 }
 
 module "wazuh" {
-  source               = "git::https://github.com/canonical/wazuh-server-operator//terraform/product?ref=wazuh-server-rev279&depth=1"
+  source               = "git::https://github.com/canonical/wazuh-server-operator//terraform/product?ref=wazuh-server-rev304&depth=1"
   server_model_name    = var.server_model_name
   server_model_uuid    = var.server_model_uuid
   indexer_model_name   = var.indexer_model_name
@@ -36,9 +36,9 @@ module "wazuh" {
 
   wazuh_indexer = {
     app_name = "wazuh-indexer-v5"
-    channel  = "4.14/stable"
-    # renovate: charm="wazuh-indexer" track="4.14" risk="stable" base="22.04" arch="amd64"
-    revision    = 17
+    channel  = "4.14/edge"
+    # renovate: charm="wazuh-indexer" track="4.14" risk="edge" base="22.04" arch="amd64"
+    revision    = 18
     config      = var.wazuh_indexer_config
     constraints = var.wazuh_indexer_constraints
     units       = var.wazuh_indexer_units
@@ -52,17 +52,17 @@ module "wazuh" {
 
   wazuh_dashboard = {
     app_name = "wazuh-dashboard-v5"
-    channel  = "4.14/stable"
-    # renovate: charm="wazuh-dashboard" track="4.14" risk="stable" base="22.04" arch="amd64"
-    revision    = 25
+    channel  = "4.14/edge"
+    # renovate: charm="wazuh-dashboard" track="4.14" risk="edge" base="22.04" arch="amd64"
+    revision    = 28
     constraints = var.wazuh_dashboard_constraints
   }
 
   wazuh_server = {
     app_name = "wazuh-server"
-    channel  = "4.14/stable"
-    # renovate: charm="wazuh-server" track="4.14" risk="stable" base="22.04" arch="amd64"
-    revision = 292
+    channel  = "4.14/edge"
+    # renovate: charm="wazuh-server" track="4.14" risk="edge" base="22.04" arch="amd64"
+    revision = 310
     config = {
       logs-ca-cert             = var.logs_ca_certificate
       custom-config-ssh-key    = "secret:${juju_secret.git_ssh_key.secret_id}"
@@ -74,7 +74,7 @@ module "wazuh" {
   traefik_k8s = {
     channel = "latest/stable"
     # renovate: charm="traefik-k8s" track="latest" risk="stable" base="20.04" arch="amd64"
-    revision = 417
+    revision = 506
     config = {
       external_hostname = var.wazuh_external_hostname
     }
@@ -85,7 +85,7 @@ module "wazuh" {
     app_name = "self-signed-certificates"
     channel  = "1/edge"
     # renovate: charm="self-signed-certificates" track="1" risk="edge" base="22.04" arch="amd64"
-    revision = 704
+    revision = 746
     base     = "ubuntu@22.04"
 
     config = {
@@ -176,7 +176,7 @@ resource "juju_application" "lego" {
     name    = "lego"
     channel = "4/candidate"
     # renovate: charm="lego" track="4" risk="candidate" base="22.04" arch="amd64"
-    revision = 128
+    revision = 562
   }
 
   config = {
@@ -429,10 +429,10 @@ resource "juju_application" "landscape_client" {
 
   charm {
     name = "landscape-client"
-    # renovate: charm="landscape-client" track="latest" risk="stable" base="24.04" arch="amd64"
-    revision = 72
+    # renovate: charm="landscape-client" track="latest" risk="stable" base="22.04" arch="amd64"
+    revision = 97
     channel  = "latest/stable"
-    base     = "ubuntu@24.04"
+    base     = "ubuntu@22.04"
   }
 
   config = {
@@ -451,10 +451,10 @@ resource "juju_application" "landscape_client_dashboard" {
 
   charm {
     name = "landscape-client"
-    # renovate: charm="landscape-client" track="latest" risk="stable" base="24.04" arch="amd64"
-    revision = 72
+    # renovate: charm="landscape-client" track="latest" risk="stable" base="22.04" arch="amd64"
+    revision = 97
     channel  = "latest/stable"
-    base     = "ubuntu@24.04"
+    base     = "ubuntu@22.04"
   }
 
   config = {
@@ -467,8 +467,30 @@ resource "juju_application" "landscape_client_dashboard" {
   provider = juju.wazuh_dashboard
 }
 
+resource "juju_application" "landscape_client_noble" {
+  name       = "landscape-client-noble"
+  model_uuid = var.indexer_model_uuid
+
+  charm {
+    name = "landscape-client"
+    # renovate: charm="landscape-client" track="latest" risk="stable" base="24.04" arch="amd64"
+    revision = 98
+    channel  = "latest/stable"
+    base     = "ubuntu@24.04"
+  }
+
+  config = {
+    registration-key = data.vault_generic_secret.landscape_registration_key.data["key"]
+    url              = "https://landscape.is.canonical.com/message-system"
+    ping-url         = "http://landscape.is.canonical.com/ping"
+    account-name     = "standalone"
+  }
+
+  provider = juju.wazuh_indexer
+}
+
 resource "juju_integration" "landscape_client" {
-  for_each   = local.machine_indexer_charms
+  for_each   = local.machine_indexer_charms_2204
   model_uuid = var.indexer_model_uuid
 
   application {
@@ -477,6 +499,22 @@ resource "juju_integration" "landscape_client" {
   }
   application {
     name     = juju_application.landscape_client.name
+    endpoint = "container"
+  }
+
+  provider = juju.wazuh_indexer
+}
+
+resource "juju_integration" "landscape_client_noble" {
+  for_each   = local.machine_indexer_charms_2404
+  model_uuid = var.indexer_model_uuid
+
+  application {
+    name     = each.key
+    endpoint = "juju-info"
+  }
+  application {
+    name     = juju_application.landscape_client_noble.name
     endpoint = "container"
   }
 
@@ -506,7 +544,7 @@ resource "juju_application" "ubuntu_pro" {
   charm {
     name = "ubuntu-pro"
     # renovate: charm="ubuntu-pro" track="latest" risk="stable" base="22.04" arch="amd64"
-    revision = 29
+    revision = 48
     channel  = "latest/stable"
     base     = "ubuntu@22.04"
   }
@@ -526,7 +564,7 @@ resource "juju_application" "ubuntu_pro_dashboard" {
   charm {
     name = "ubuntu-pro"
     # renovate: charm="ubuntu-pro" track="latest" risk="stable" base="22.04" arch="amd64"
-    revision = 29
+    revision = 48
     channel  = "latest/stable"
     base     = "ubuntu@22.04"
   }
@@ -546,7 +584,7 @@ resource "juju_application" "ubuntu_pro_noble" {
   charm {
     name = "ubuntu-pro"
     # renovate: charm="ubuntu-pro" track="latest" risk="stable" base="24.04" arch="amd64"
-    revision = 28
+    revision = 45
     channel  = "latest/stable"
     base     = "ubuntu@24.04"
   }
@@ -614,7 +652,7 @@ module "haproxy" {
   haproxy = {
     channel = "2.8/edge"
     # renovate: charm="haproxy" track="2.8" risk="edge" base="24.04" arch="amd64"
-    revision = 569
+    revision = 597
     base     = "ubuntu@24.04"
     units    = 1
   }
@@ -653,7 +691,7 @@ resource "juju_application" "ingress_configurator" {
     name    = "ingress-configurator"
     channel = "latest/edge"
     # renovate: charm="ingress-configurator" track="latest" risk="edge" base="24.04" arch="amd64"
-    revision = 122
+    revision = 170
   }
   units = 1
   config = {

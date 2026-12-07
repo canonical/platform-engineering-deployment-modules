@@ -20,9 +20,7 @@ locals {
     "opencti-woap-connector"
   ])
   machine_charms = toset([
-    "data-integrator",
     "opensearch",
-    "opensearch-dashboards",
     "rabbitmq-server",
     "s3-integrator",
     "self-signed-certificates"
@@ -47,16 +45,15 @@ resource "openstack_objectstorage_container_v1" "opensearch_backup" {
 }
 
 module "opencti" {
-  source        = "git::https://github.com/canonical/opencti-operator//terraform/product?ref=opencti-rev131&depth=1"
+  source        = "git::https://github.com/canonical/opencti-operator//terraform/product?ref=tf-product-2.9.0&depth=1"
   model_uuid    = var.model_uuid
   db_model_uuid = var.db_model_uuid
   model_user    = var.model_name
-  db_model_user = var.db_model_name
 
   opencti = {
     channel = "latest/edge"
     # renovate: charm="opencti" track="latest" risk="edge" base="24.04" arch="amd64"
-    revision    = 124
+    revision    = 134
     base        = "ubuntu@24.04"
     constraints = "arch=amd64"
     units       = 1
@@ -75,10 +72,11 @@ module "opencti" {
   }
 
   self_signed_certificates = {
-    channel = "latest/stable"
-    # renovate: charm="self-signed-certificates" track="latest" risk="stable" base="22.04" arch="amd64"
-    revision = 264
+    channel = "1/stable"
+    # renovate: charm="self-signed-certificates" track="1" risk="stable" base="22.04" arch="amd64"
+    revision = 588
     base     = "ubuntu@22.04"
+    units    = var.self_signed_certificates_units
     config = {
       ca-common-name   = "CA"
       root-ca-validity = 3650
@@ -93,15 +91,12 @@ module "opencti" {
     constraints = var.rabbitmq_constraints
   }
 
-  redis_k8s = {
-    channel = "latest/edge"
-    # renovate: charm="redis-k8s" track="latest" risk="edge" base="22.04" arch="amd64"
-    revision    = 42
-    base        = "ubuntu@22.04"
-    constraints = "arch=amd64"
-    storage = {
-      database = var.redis_storage
-    }
+  valkey = {
+    channel = "9/stable"
+    # renovate: charm="valkey" track="9" risk="stable" base="26.04" arch="amd64"
+    revision = 166
+
+    storage_directives = var.valkey_storage_directives
   }
 
   s3_integrator = {
@@ -124,7 +119,7 @@ module "opencti" {
     constraints = "arch=amd64 cores=1"
     config = {
       bucket       = openstack_objectstorage_container_v1.opensearch_backup.name
-      endpoint     = data.vault_generic_secret.s3_opensearch.data["endpoint_url"]
+      endpoint     = nonsensitive(data.vault_generic_secret.s3_opensearch.data["endpoint_url"])
       region       = openstack_objectstorage_container_v1.opensearch_backup.region
       s3-uri-style = "path"
     }
@@ -168,7 +163,7 @@ resource "juju_application" "lego" {
     name    = "lego"
     channel = "4/candidate"
     # renovate: charm="lego" track="4" risk="candidate" base="22.04" arch="amd64"
-    revision = 128
+    revision = 562
   }
 
   config = {
@@ -250,6 +245,23 @@ resource "juju_application" "grafana-agent" {
   provider = juju.opencti_db
 }
 
+resource "juju_integration" "grafana-agent-opensearch" {
+  model_uuid = var.db_model_uuid
+
+  application {
+    name     = juju_application.grafana-agent.name
+    endpoint = "cos-agent"
+  }
+
+  application {
+    name     = "opensearch"
+    endpoint = "cos-agent"
+  }
+
+  provider   = juju.opencti_db
+  depends_on = [module.opencti]
+}
+
 resource "juju_application" "opencti-abuseipdb-ipblacklist-connector" {
   name       = "opencti-abuseipdb-ipblacklist-connector"
   model_uuid = var.model_uuid
@@ -258,7 +270,7 @@ resource "juju_application" "opencti-abuseipdb-ipblacklist-connector" {
     name    = "opencti-abuseipdb-ipblacklist-connector"
     channel = "latest/edge"
     # renovate: charm="opencti-abuseipdb-ipblacklist-connector" track="latest" risk="edge" base="24.04" arch="amd64"
-    revision = 121
+    revision = 134
     base     = "ubuntu@24.04"
   }
 
@@ -281,7 +293,7 @@ resource "juju_application" "opencti-alienvault-connector" {
     name    = "opencti-alienvault-connector"
     channel = "latest/edge"
     # renovate: charm="opencti-alienvault-connector" track="latest" risk="edge" base="24.04" arch="amd64"
-    revision = 124
+    revision = 134
     base     = "ubuntu@24.04"
   }
 
@@ -309,7 +321,7 @@ resource "juju_application" "opencti-cisa-kev-connector" {
     name    = "opencti-cisa-kev-connector"
     channel = "latest/edge"
     # renovate: charm="opencti-cisa-kev-connector" track="latest" risk="edge" base="24.04" arch="amd64"
-    revision = 122
+    revision = 131
     base     = "ubuntu@24.04"
   }
 
@@ -331,7 +343,7 @@ resource "juju_application" "opencti-crowdstrike-connector" {
     name    = "opencti-crowdstrike-connector"
     channel = "latest/edge"
     # renovate: charm="opencti-crowdstrike-connector" track="latest" risk="edge" base="24.04" arch="amd64"
-    revision = 124
+    revision = 133
     base     = "ubuntu@24.04"
   }
 
@@ -373,7 +385,7 @@ resource "juju_application" "opencti-cyber-campaign-connector" {
     name    = "opencti-cyber-campaign-connector"
     channel = "latest/edge"
     # renovate: charm="opencti-cyber-campaign-connector" track="latest" risk="edge" base="24.04" arch="amd64"
-    revision = 119
+    revision = 133
     base     = "ubuntu@24.04"
   }
 
@@ -394,7 +406,7 @@ resource "juju_application" "opencti-export-file-csv-connector" {
     name    = "opencti-export-file-csv-connector"
     channel = "latest/edge"
     # renovate: charm="opencti-export-file-csv-connector" track="latest" risk="edge" base="24.04" arch="amd64"
-    revision = 119
+    revision = 133
     base     = "ubuntu@24.04"
   }
 
@@ -411,7 +423,7 @@ resource "juju_application" "opencti-export-file-stix-connector" {
     name    = "opencti-export-file-stix-connector"
     channel = "latest/edge"
     # renovate: charm="opencti-export-file-stix-connector" track="latest" risk="edge" base="24.04" arch="amd64"
-    revision = 124
+    revision = 133
     base     = "ubuntu@24.04"
   }
 
@@ -652,7 +664,7 @@ resource "juju_integration" "ingress" {
 
   application {
     name     = module.opencti.app_name
-    endpoint = module.opencti.requires.ingress
+    endpoint = "ingress"
   }
 
   application {
@@ -680,7 +692,7 @@ resource "juju_integration" "opencti-grafana" {
 
   application {
     name     = module.opencti.app_name
-    endpoint = module.opencti.provides.grafana_dashboard
+    endpoint = "grafana-dashboard"
   }
 
   application {
@@ -693,7 +705,7 @@ resource "juju_integration" "opencti-prometheus-scrape" {
 
   application {
     name     = module.opencti.app_name
-    endpoint = module.opencti.provides.metrics_endpoint
+    endpoint = "metrics-endpoint"
   }
 
   application {
@@ -706,7 +718,7 @@ resource "juju_integration" "opencti-loki" {
 
   application {
     name     = module.opencti.app_name
-    endpoint = module.opencti.requires.logging
+    endpoint = "logging"
   }
 
   application {
@@ -721,7 +733,7 @@ resource "juju_integration" "opencti-connector" {
 
   application {
     name     = module.opencti.app_name
-    endpoint = module.opencti.requires.opencti_connector
+    endpoint = "opencti-connector"
   }
 
   application {
@@ -777,11 +789,10 @@ resource "juju_secret" "opencti-admin" {
 resource "juju_offer" "opencti_connector" {
   model_uuid       = var.model_uuid
   application_name = module.opencti.app_name
-  endpoints        = [module.opencti.requires.opencti_connector]
+  endpoints        = ["opencti-connector"]
 }
 
 resource "juju_access_offer" "opencti_connector" {
-  admin     = [var.model_name]
   offer_url = juju_offer.opencti_connector.url
   consume   = var.opencti_consumers
 }
@@ -793,7 +804,7 @@ resource "juju_application" "landscape-client" {
   charm {
     name = "landscape-client"
     # renovate: charm="landscape-client" track="latest" risk="stable" base="22.04" arch="amd64"
-    revision = 72
+    revision = 94
     channel  = "latest/stable"
     base     = "ubuntu@22.04"
   }

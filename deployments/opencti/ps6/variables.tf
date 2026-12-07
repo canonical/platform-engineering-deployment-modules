@@ -54,6 +54,12 @@ variable "opensearch_constraints" {
   type        = string
 }
 
+variable "self_signed_certificates_units" {
+  description = "Number of self-signed-certificates units"
+  type        = number
+  default     = 3
+}
+
 variable "prometheus_metrics_endpoint_offer_url" {
   description = "Prometheus metrics offer URL"
   type        = string
@@ -69,7 +75,8 @@ variable "rabbitmq_constraints" {
   type        = string
 }
 
-variable "redis_storage" {
-  description = "Redis storage"
-  type        = string
+variable "valkey_storage_directives" {
+  description = "Valkey storage sizes by storage name (data, logs, archive), for example { data = \"20G\" }"
+  type        = map(string)
+  default     = {}
 }
