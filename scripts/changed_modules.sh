@@ -29,6 +29,7 @@ lxd_mixed_modules=(
     deployments/opencti/ps6
     deployments/wazuh/ps6
     deployments/mattermost/ps7
+    deployments/indico/ps7
 )
 
 all_modules=("${k8s_modules[@]}" "${lxd_mixed_modules[@]}")

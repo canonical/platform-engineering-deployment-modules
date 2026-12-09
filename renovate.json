@@ -91,6 +91,11 @@
       "matchFileNames": ["deployments/wazuh/ps6/**"],
       "groupName": "wazuh-ps6",
       "separateMajorMinor": false
+    },
+    {
+      "matchFileNames": ["deployments/indico/ps7/**"],
+      "groupName": "indico-ps7",
+      "separateMajorMinor": false
     }
   ]
 }
