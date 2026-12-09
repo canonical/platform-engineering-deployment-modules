@@ -16,7 +16,7 @@ run "basic_plan" {
     model_uuid        = run.setup_tests.model_uuid
     indico_revision   = 361
     external_hostname = "events-ps7.pfe.staging.canonical.com"
-    haproxy_offer_url = "example-controller:admin/ingress.haproxy-route"
+    haproxy_offer_url = "admin/ingress.haproxy-route"
 
     s3_access_key = "test-access-key"
     s3_secret_key = "test-secret-key"
