@@ -11,7 +11,7 @@
 # secrets, DBaaS offer) are provided by the consuming Layer 3 deployment as
 # inputs.
 module "indico" {
-  source = "git::https://github.com/canonical/indico-operator//terraform/product?ref=rev349&depth=1"
+  source = "git::https://github.com/canonical/indico-operator//terraform/product?ref=indico-rev362&depth=1"
 
   # The Juju model is provisioned externally (platform-team environment
   # request); this module only deploys applications into it.
@@ -24,7 +24,7 @@ module "indico" {
 
   channels = {
     indico                        = var.indico_channel
-    redis                         = "latest/edge"
+    valkey                        = "9/stable"
     s3_integrator_media           = "latest/edge"
     smtp_integrator               = "latest/stable"
     oauth_external_idp_integrator = "latest/edge"
@@ -34,8 +34,8 @@ module "indico" {
   revisions = {
     # renovate: depName="indico"
     indico = var.indico_revision
-    # renovate: depName="redis-k8s"
-    redis = 36
+    # Charmed Valkey 9/stable, amd64, base ubuntu@26.04.
+    valkey = 166
     # renovate: depName="s3-integrator"
     s3_integrator_media = 18
     # renovate: depName="smtp-integrator"
@@ -50,7 +50,7 @@ module "indico" {
   # PS6 staging deployment; nginx-ingress/lego are unused because ingress is
   # handled by ingress-configurator below.
   enable = {
-    redis                         = true
+    valkey                        = true
     s3_integrator_media           = true
     smtp_integrator               = true
     oauth_external_idp_integrator = true

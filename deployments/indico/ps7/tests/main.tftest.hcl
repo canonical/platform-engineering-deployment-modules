@@ -14,7 +14,7 @@ run "basic_plan" {
 
   variables {
     model_uuid        = run.setup_tests.model_uuid
-    indico_revision   = 338
+    indico_revision   = 361
     external_hostname = "events-ps7.pfe.staging.canonical.com"
     haproxy_offer_url = "example-controller:admin/ingress.haproxy-route"
 
