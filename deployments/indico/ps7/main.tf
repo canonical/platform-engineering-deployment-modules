@@ -11,7 +11,7 @@
 # secrets, DBaaS offer) are provided by the consuming Layer 3 deployment as
 # inputs.
 module "indico" {
-  source = "git::https://github.com/canonical/indico-operator//terraform/product?ref=indico-rev362&depth=1"
+  source = "git::https://github.com/canonical/indico-operator//terraform/product?ref=indico-rev363&depth=1"
 
   # The Juju model is provisioned externally (platform-team environment
   # request); this module only deploys applications into it.
