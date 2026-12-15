@@ -54,7 +54,7 @@ environment-specific and must be supplied by the consuming deployment.
 
 | Name | Source | Version |
 |------|--------|---------|
-| <a name="module_indico"></a> [indico](#module\_indico) | git::https://github.com/canonical/indico-operator//terraform/product | indico-rev362&depth=1 |
+| <a name="module_indico"></a> [indico](#module\_indico) | git::https://github.com/canonical/indico-operator//terraform/product | indico-rev364&depth=1 |
 
 ## Resources
 
