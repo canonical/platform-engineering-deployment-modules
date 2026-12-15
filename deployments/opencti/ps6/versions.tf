@@ -12,7 +12,7 @@ terraform {
     }
     openstack = {
       source  = "terraform-provider-openstack/openstack"
-      version = "3.5.1"
+      version = "3.6.0"
     }
   }
 }
