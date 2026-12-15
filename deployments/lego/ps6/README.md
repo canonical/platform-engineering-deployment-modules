@@ -47,7 +47,7 @@ variables and stored as the `lego-credentials` Juju secret.
 
 | Name | Source | Version |
 |------|--------|---------|
-| <a name="module_lego"></a> [lego](#module\_lego) | git::https://github.com/canonical/lego-operator//terraform | rev581&depth=1 |
+| <a name="module_lego"></a> [lego](#module\_lego) | git::https://github.com/canonical/lego-operator//terraform | rev589&depth=1 |
 
 ## Resources
 
